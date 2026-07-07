@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificação de Segurança</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f4f4;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      padding: 36px 32px 32px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .icon-circle {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #D6127D, #ff4faa);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 16px rgba(214,18,125,0.3);
+    }
+    .icon-circle i { font-size: 26px; color: #fff; }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .captcha-box {
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color .2s;
+      text-align: left;
+      user-select: none;
+    }
+    .captcha-box:hover { border-color: #D6127D; }
+
+    .captcha-check {
+      width: 24px; height: 24px;
+      border: 2px solid #ccc;
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .captcha-check i { font-size: 14px; color: #fff; display: none; }
+
+    .captcha-box.checked .captcha-check {
+      background: #D6127D;
+      border-color: #D6127D;
+    }
+    .captcha-box.checked .captcha-check i { display: block; }
+
+    .captcha-label { flex: 1; }
+    .captcha-label strong { font-size: 14px; color: #333; display: block; }
+    .captcha-label span { font-size: 12px; color: #aaa; }
+
+    .captcha-logo { flex-shrink: 0; text-align: center; }
+    .captcha-logo .logo-text { font-size: 10px; color: #aaa; display: block; line-height: 1.3; }
+    .captcha-logo i { font-size: 20px; color: #ccc; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="icon-circle">
+      <i class="fas fa-search"></i>
+    </div>
+
+    <h1>Consulta gratuita</h1>
+    <p class="subtitle">Confirme que você não é um robô para acessar a consulta.</p>
+
+    <div class="captcha-box" id="captchaBox" onclick="checkCaptcha()">
+      <div class="captcha-check" id="captchaCheck">
+        <i class="fas fa-check"></i>
+      </div>
+      <div class="captcha-label">
+        <strong>Não sou um robô</strong>
+        <span>Verificação de segurança</span>
+      </div>
+      <div class="captcha-logo">
+        <i class="fas fa-shield-alt"></i>
+        <span class="logo-text">Proteção<br>Digital</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function checkCaptcha() {
+    const box = document.getElementById('captchaBox');
+    if (box.classList.contains('checked')) return;
+    box.style.pointerEvents = 'none';
+    box.classList.add('checked');
+    const dest = '/' + window.location.search;
+    setTimeout(() => { window.location.href = dest; }, 500);
+  }
+</script>
+
+</body>
+</html>

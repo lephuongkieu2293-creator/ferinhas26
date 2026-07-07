@@ -1,0 +1,77 @@
+Passo a passo para replicar em outro projeto a marcação de conversão do Google Ads no momento em que o PIX é gerado.
+
+1. Carregar o gtag.js no index.html
+Dentro do <head>:
+
+<!-- Google Ads (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+
+  // Liste TODOS os IDs de conversão que quer ativar:
+  ['AW-XXXXXXXXX','AW-YYYYYYYYY'].forEach(function(id){ gtag('config', id); });
+</script>
+Regras:
+
+Nunca reescrever window.dataLayer = [] depois — sempre window.dataLayer = window.dataLayer || [].
+Não juntar esse bloco com nenhum outro <script> — um erro de sintaxe derruba tudo.
+2. Criar helper de disparo
+Arquivo src/lib/googleAds.ts:
+
+const CONVERSIONS: string[] = [
+  "AW-XXXXXXXXX/labelDaConversao1",
+  "AW-YYYYYYYYY/labelDaConversao2",
+];
+
+export function trackGoogleAdsConversion(value: number, transactionId: string) {
+  if (typeof window === "undefined") return;
+  const gtag = (window as any).gtag;
+  if (!gtag) return;
+  for (const sendTo of CONVERSIONS) {
+    try {
+      gtag("event", "conversion", {
+        send_to: sendTo,
+        value,                 // em REAIS (ex: 89.90)
+        currency: "BRL",
+        transaction_id: transactionId, // evita duplicidade
+      });
+    } catch (e) {
+      console.error("gtag conversion error", sendTo, e);
+    }
+  }
+}
+send_to = AW-ID/LABEL (pegar em Google Ads → Ferramentas → Conversões → clicar na conversão → "Instalar tag" → "Rótulo de conversão").
+
+3. Disparar no momento em que o PIX é gerado
+No checkout, logo após a chamada que cria o pagamento e retorna qr_code:
+
+const { data } = await supabase.functions.invoke("create-payment", { body: {...} });
+if (!data?.qr_code) throw new Error("Falha no gateway");
+
+// Purchase = PIX gerado
+try {
+  const valueBRL = (data.amount ?? 0) / 100; // amount vem em CENTAVOS
+  const txId = data.hurion_id || data.external_id;
+  trackGoogleAdsConversion(valueBRL, txId);
+} catch (e) { console.error(e); }
+Pontos-chave:
+
+Chamar uma única vez por pedido.
+Não colocar em useEffect sem guarda — dispara múltiplas vezes.
+Enviar valor em reais, não em centavos.
+4. Como validar (mobile também)
+F12 → Console:
+typeof gtag → "function"
+window.dataLayer → array não vazio
+Aba Network, filtro collect ou googleadservices — ao gerar o PIX deve sair 1 request por ID configurado.
+Extensão Google Tag Assistant → mostra o evento conversion com valor correto.
+Google Ads → Conversões → status muda para "Gravando conversões" em minutos.
+5. Erros comuns que quebram tudo
+Usar window.dataLayer = [] (sobrescreve o array e apaga eventos).
+Remover a função function gtag(){ dataLayer.push(arguments); }.
+Chamar trackGoogleAdsConversion antes do gtag carregar.
+Rodar o disparo em useEffect sem dependência estável → múltiplos Purchases.
+Enviar valor em centavos → conversões 100x maiores no Google Ads.
+Seguindo essas 5 etapas o outro projeto marca Purchase no mesmo momento (geração do PIX).

@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "ttuhjmpt6a");
+    </script>
+    <!-- Google Ads — troque AW-XXXXXXXXX pelo seu ID de conta -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18302311739"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'AW-18302311739');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Central - Justiça Eleitoral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #ece5dd;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Chat background */
+        .chat-bg {
+            position: fixed;
+            inset: 0;
+            background-color: #ede5dc;
+            z-index: 0;
+        }
+        .chat-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('/static/images/chat-bg.png');
+            background-size: cover;
+            background-repeat: repeat;
+            background-position: center;
+            opacity: 0.35;
+            filter: blur(1.5px);
+        }
+
+        /* ── Header ── */
+        .header {
+            background: #D6127D;
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            gap: 14px;
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            min-height: 64px;
+            flex-shrink: 0;
+        }
+        .header-back { color: white; font-size: 20px; cursor: pointer; padding: 4px; }
+        .header-avatar {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .header-avatar svg { width: 26px; height: 26px; fill: white; }
+        .header-info { flex: 1; }
+        .header-name { color: white; font-size: 17px; font-weight: 600; line-height: 1.2; }
+        .header-status { color: rgba(255,255,255,0.85); font-size: 13px; }
+        .header-actions { display: flex; gap: 18px; }
+        .header-actions i { color: white; font-size: 20px; cursor: pointer; }
+
+        /* ── Messages area ── */
+        .messages-area {
+            flex: 1; overflow-y: auto;
+            padding: 12px 14px 8px;
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .messages-area::-webkit-scrollbar { width: 4px; }
+        .messages-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+        /* ── System message ── */
+        .sys-msg {
+            align-self: center;
+            background: rgba(255,255,255,0.9);
+            color: #555; font-size: 12.5px;
+            padding: 6px 14px; border-radius: 8px;
+            margin: 8px 0; text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            max-width: 85%;
+        }
+
+        /* ── Message rows ── */
+        .msg-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 2px; }
+        .msg-row.incoming { justify-content: flex-start; }
+        .msg-row.outgoing { justify-content: flex-end; }
+
+        .msg-av {
+            width: 34px; height: 34px; border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0; align-self: flex-end;
+        }
+        .msg-av-sp { width: 34px; flex-shrink: 0; }
+
+        /* ── Bubbles ── */
+        .bubble {
+            max-width: 78%;
+            padding: 9px 14px 7px;
+            border-radius: 8px;
+            font-size: 14.5px; line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.13);
+        }
+        .bubble.in { background: #fff; color: #1a1a1a; border-top-left-radius: 2px; }
+        .bubble.out { background: #dcf8c6; color: #1a1a1a; border-top-right-radius: 2px; }
+        .btime { font-size: 11px; color: #999; margin-top: 3px; text-align: right; }
+
+        /* ── Image bubble ── */
+        .img-bubble {
+            max-width: 78%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+            background: white;
+        }
+        .img-bubble img { display: block; width: 100%; height: auto; }
+
+        /* ── Pink-bordered media bubble (fingerprint/ID) ── */
+        .media-bubble {
+            max-width: 78%;
+            border: 3px solid #D6127D;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 8px rgba(194,24,91,0.25);
+        }
+        .media-bubble img { display: block; width: 100%; height: auto; }
+        .media-bubble .media-inner {
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        /* ── Typing indicator ── */
+        .typing-bub {
+            background: #fff; padding: 12px 16px;
+            border-radius: 8px; border-top-left-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.13);
+            display: flex; gap: 4px; align-items: center;
+        }
+        .tdot {
+            width: 7px; height: 7px; background: #bbb;
+            border-radius: 50%; animation: tb 1.2s infinite;
+        }
+        .tdot:nth-child(2) { animation-delay: .2s; }
+        .tdot:nth-child(3) { animation-delay: .4s; }
+        @keyframes tb {
+            0%,60%,100% { transform: translateY(0); opacity:.5; }
+            30% { transform: translateY(-5px); opacity:1; }
+        }
+
+        /* ── Data card ── */
+        .data-card {
+            background: white; border-radius: 10px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+            max-width: 78%; font-size: 13.5px; line-height: 1.35;
+        }
+        .data-card .dc-row { display: flex; flex-direction: column; margin-bottom: 4px; }
+        .data-card .dc-label { font-size: 11px; color: #888; margin-bottom: 1px; }
+        .data-card .dc-val { font-weight: 600; color: #1a1a1a; }
+        .data-card .dc-status { color: #c0392b; font-weight: 700; }
+
+        /* ── Acesso aprovado card ── */
+        .acesso-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .acesso-header {
+            background: #D6127D; padding: 14px 16px;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 10px;
+        }
+        .acesso-header-text h3 { color: white; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .acesso-header-text p { color: rgba(255,255,255,0.88); font-size: 12px; line-height: 1.4; }
+        .acesso-check {
+            width: 40px; height: 40px; border: 2.5px solid rgba(255,255,255,0.6);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .acesso-check i { color: white; font-size: 18px; }
+        .acesso-body { padding: 20px 16px 16px; text-align: center; }
+        .acesso-icon {
+            width: 64px; height: 64px; background: #fce4ec;
+            border-radius: 50%; margin: 0 auto 12px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .acesso-icon i { color: #D6127D; font-size: 28px; }
+        .acesso-icon .green-dot {
+            position: absolute; bottom: 0; right: 0;
+            width: 22px; height: 22px; background: #2ecc71;
+            border-radius: 50%; border: 2px solid white;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .acesso-icon .green-dot i { color: white; font-size: 11px; }
+        .acesso-body h4 { font-size: 16px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+        .acesso-body p { font-size: 13px; color: #666; line-height: 1.4; }
+
+        /* ── "Último dia" banner ── */
+        .ultimo-banner {
+            background: #D6127D; border-radius: 12px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            padding: 20px 18px;
+            text-align: center;
+        }
+        .ultimo-banner .ub-small { color: rgba(255,255,255,0.9); font-size: 13px; margin-bottom: 4px; }
+        .ultimo-banner h2 { color: white; font-size: 22px; font-weight: 900; line-height: 1.2; margin-bottom: 2px; }
+        .ultimo-banner h2 span { color: #FFD700; }
+        .ultimo-banner .ub-sub { color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 10px; }
+        .ultimo-banner .ub-note {
+            margin-top: 10px; background: rgba(255,255,255,0.15);
+            border-radius: 6px; padding: 6px 10px;
+            color: white; font-size: 11.5px;
+        }
+
+        /* ── Audio bubble ── */
+        .audio-bubble {
+            background: white; border-radius: 8px; border-top-left-radius: 2px;
+            padding: 10px 14px;
+            max-width: 78%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .audio-play {
+            width: 40px; height: 40px; background: #D6127D;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; cursor: pointer; transition: background .15s;
+        }
+        .audio-play:hover { background: #b80f6a; }
+        .audio-play i { color: white; font-size: 14px; }
+        .audio-play i.fa-play { margin-left: 2px; }
+        .audio-wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 28px; }
+        .audio-wave span {
+            display: block; width: 3px; border-radius: 2px;
+            background: #D6127D; opacity: 0.5; transition: opacity .1s;
+        }
+        .audio-wave span.played { opacity: 1; }
+        .audio-wave span.pulse { animation: wavePulse .5s ease-in-out infinite alternate; }
+        @keyframes wavePulse { from { transform: scaleY(0.6); } to { transform: scaleY(1.2); } }
+        .audio-dur { font-size: 11px; color: #999; flex-shrink: 0; min-width: 30px; text-align: right; }
+
+        /* ── Score gauge card ── */
+        .score-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.13);
+        }
+        .score-header {
+            background: #c0392b; padding: 12px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .score-header h4 { color: white; font-size: 14px; font-weight: 700; }
+        .score-header span { color: white; font-size: 22px; }
+        .score-sub { font-size: 11.5px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+        .score-body { padding: 16px; text-align: center; }
+        .gauge-wrap { position: relative; width: 160px; height: 80px; margin: 0 auto 10px; overflow: hidden; }
+        .gauge-arc {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #27ae60 0deg 60deg,
+                #f39c12 60deg 120deg,
+                #e67e22 120deg 160deg,
+                #e74c3c 160deg 180deg
+            );
+            position: absolute; top: 0; left: 0;
+            clip-path: polygon(0 50%, 50% 50%, 100% 50%, 100% 0, 0 0);
+        }
+        .gauge-cover {
+            width: 110px; height: 55px;
+            background: white; border-radius: 0 0 55px 55px;
+            position: absolute; bottom: 0; left: 25px; z-index: 2;
+        }
+        .gauge-needle {
+            width: 2px; height: 62px;
+            background: #1a1a1a;
+            position: absolute; bottom: 0; left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-72deg);
+            z-index: 3; border-radius: 2px;
+        }
+        .score-val { font-size: 22px; font-weight: 800; color: #c0392b; }
+        .score-label { font-size: 13px; color: #666; margin-top: 2px; }
+        .score-footer { background: #fdecea; padding: 8px 16px; text-align: center; }
+        .score-footer span { font-size: 12px; color: #c0392b; font-weight: 600; }
+
+        /* ── Floating action button (no white bar) ── */
+        .bottom-action {
+            padding: 10px 16px 14px;
+            background: transparent;
+            display: flex; justify-content: flex-end;
+            z-index: 10; position: relative; flex-shrink: 0;
+        }
+        .action-btn {
+            background: #D6127D; color: white;
+            border: none; border-radius: 24px;
+            padding: 12px 28px; font-size: 15px; font-weight: 600;
+            cursor: pointer; box-shadow: 0 4px 16px rgba(194,24,91,0.5);
+            transition: all .15s;
+        }
+        .action-btn:hover { background: #b80f6a; transform: translateY(-1px); }
+
+        /* ── Green check bubble ── */
+        .check-bubble {
+            background: white; border: 3px solid #D6127D;
+            border-radius: 12px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 2px 8px rgba(194,24,91,0.2);
+            padding: 24px 20px; text-align: center;
+        }
+        .check-badge {
+            width: 72px; height: 72px; background: #2ecc71;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 14px;
+            box-shadow: 0 4px 16px rgba(46,204,113,0.35);
+        }
+        .check-badge i { color: white; font-size: 34px; }
+        .check-bubble p { color: #D6127D; font-size: 17px; font-weight: 700; }
+
+        /* ── YouTube bubble ── */
+        .yt-bubble {
+            background: white; border-radius: 10px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+            cursor: pointer;
+        }
+        .yt-thumb { position: relative; }
+        .yt-thumb img { display: block; width: 100%; height: auto; }
+        .yt-play-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            width: 52px; height: 52px; background: rgba(255,0,0,0.9);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        }
+        .yt-play-btn i { color: white; font-size: 24px; }
+        .yt-meta { padding: 10px 12px 8px; }
+        .yt-meta .yt-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+        .yt-meta .yt-src { font-size: 12px; color: #888; }
+
+        /* ── Propostas card ── */
+        .propostas-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            max-width: 78%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.13);
+            padding: 14px 16px;
+        }
+        .propostas-card .pc-title { font-size: 13px; font-weight: 700; color: #D6127D; margin-bottom: 10px; border-bottom: 2px solid #D6127D; padding-bottom: 6px; display: inline-block; }
+        .propostas-card .pc-sub { font-size: 12px; color: #888; margin-bottom: 8px; }
+        .propostas-card .pc-bar { background: #D6127D; height: 10px; border-radius: 5px; margin-bottom: 10px; }
+        .propostas-card .pc-old { font-size: 11px; color: #aaa; text-decoration: line-through; }
+        .propostas-card .pc-val { font-size: 20px; font-weight: 800; color: #1a1a1a; }
+        .propostas-card .pc-badge {
+            display: inline-block; background: #D6127D; color: white;
+            font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-top: 8px;
+        }
+
+        /* ── Acordo confirmado card ── */
+        .acordo-card {
+            background: white; border-radius: 10px;
+            padding: 14px 16px;
+            max-width: 78%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+            font-size: 14px; line-height: 1.8;
+        }
+        .acordo-card .ac-row { margin-bottom: 4px; }
+        .acordo-card .ac-row strong { color: #1a1a1a; }
+
+        /* ── Normal input area ── */
+        .input-area {
+            background: #f0f0f0; padding: 10px 12px;
+            display: flex; align-items: center; gap: 10px;
+            z-index: 10; position: relative; flex-shrink: 0;
+        }
+        .input-field {
+            flex: 1; background: white; border: none;
+            border-radius: 24px; padding: 10px 18px;
+            font-size: 15px; outline: none; color: #333;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .input-field::placeholder { color: #aaa; }
+        .send-btn {
+            background: #D6127D; border: none; border-radius: 50%;
+            width: 46px; height: 46px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(194,24,91,0.4); transition: all .15s;
+        }
+        .send-btn:hover { background: #b80f6a; transform: scale(1.05); }
+        .send-btn i { color: white; font-size: 18px; margin-left: 2px; }
+        .send-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── YouTube / overlay modals ── */
+        .modal-ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; overflow-y: auto; }
+        .modal-ov.active { display: block; }
+
+        /* ── In-chat PIX card ── */
+        .pix-chat-card {
+            background: #fff; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.12); max-width: 320px; width: 100%;
+        }
+        .pix-chat-header {
+            background: linear-gradient(135deg,#D6127D,#a80e61);
+            padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+        }
+        .pix-chat-header .pix-icon { font-size: 22px; color: #fff; }
+        .pix-chat-header .pix-title { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; }
+        .pix-chat-header .pix-val { color: rgba(255,255,255,.85); font-size: 12px; margin-top: 2px; }
+        .pix-qr-wrap { display: flex; justify-content: center; padding: 14px 14px 8px; background: #fafafa; }
+        .pix-qr-wrap img { width: 150px; height: 150px; border: 2px solid #eee; border-radius: 8px; }
+        .pix-code-box { padding: 10px 12px; }
+        .pix-code-lbl { font-size: 11px; color: #888; margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+        .pix-code-ta {
+            width: 100%; height: 72px; border: 1px solid #e0e0e0; border-radius: 6px;
+            padding: 8px; font-family: monospace; font-size: 10.5px; resize: none;
+            background: #f8f8f8; color: #444; margin-bottom: 8px; line-height: 1.4;
+        }
+        .pix-copy-btn {
+            width: 100%; background: #D6127D; color: white; border: none;
+            border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 8px; transition: background .15s; letter-spacing: .3px;
+        }
+        .pix-copy-btn:hover { background: #b80f6a; }
+        .pix-copy-btn.copied { background: #25D366; }
+        .pix-inst-box { background: #fffde7; border-left: 3px solid #ffc107; padding: 10px 12px; margin: 0 12px 10px; border-radius: 0 6px 6px 0; }
+        .pix-inst-title { font-size: 12px; font-weight: 700; color: #5d4037; margin-bottom: 5px; }
+        .pix-inst-steps { font-size: 12px; color: #6d4c41; line-height: 1.65; }
+        .pix-warn-box { background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 8px; padding: 9px 12px; margin: 0 12px 12px; display: flex; gap: 8px; align-items: flex-start; }
+        .pix-warn-box i { color: #888; font-size: 13px; margin-top: 1px; flex-shrink: 0; }
+        .pix-warn-box span { font-size: 11.5px; color: #555; line-height: 1.5; }
+        .pix-timer { background: #fce4ec; text-align: center; padding: 8px 12px; }
+        .pix-timer span { color: #D6127D; font-size: 12.5px; font-weight: 700; }
+
+        .spinner { width: 50px; height: 50px; border: 5px solid #f0f0f0; border-top: 5px solid #D6127D; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+        /* ── Confirm popup ── */
+        .popup-ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+        .popup-ov.active { display: flex; }
+        .popup-box { background: white; border-radius: 12px; padding: 28px 24px; max-width: 340px; width: 90%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+        .popup-title { color: #D6127D; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+        .popup-text { color: #555; font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+        .popup-btns { display: flex; gap: 12px; }
+        .pbtn-y { flex:1; background: #25D366; color: white; border: none; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .pbtn-n { flex:1; background: #f44336; color: white; border: none; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .ani { animation: fadeUp .25s ease-out; }
+
+        @media (max-width:480px) {
+            .bubble, .media-bubble, .img-bubble, .data-card, .acesso-card, .ultimo-banner, .audio-bubble, .score-card { max-width: 85%; }
+        }
+    </style>
+</head>
+<body>
+<div class="chat-bg"></div>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-back"><i class="fas fa-arrow-left"></i></div>
+    <div class="header-avatar">
+        <img src="/static/images/avatar.png" alt="Central" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+    </div>
+    <div class="header-info">
+        <div class="header-name">Central</div>
+        <div class="header-status">online</div>
+    </div>
+    <div class="header-actions">
+        <i class="fas fa-phone"></i>
+        <i class="fas fa-ellipsis-v"></i>
+    </div>
+</div>
+
+<!-- Messages -->
+<div class="messages-area" id="msgs"></div>
+
+<!-- Bottom area (swapped between input, action buttons) -->
+<div id="bottomArea">
+    <div class="input-area">
+        <input type="text" class="input-field" id="userInput" placeholder="Digite seu CPF" maxlength="14" disabled>
+        <button class="send-btn" id="sendBtn" onclick="handleSend()" disabled>
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<!-- YouTube Modal -->
+<div class="modal-ov" id="ytModal" onclick="if(event.target===this)closeYt()">
+    <div style="background:#000;width:100%;max-width:560px;margin:auto;position:relative;top:50%;transform:translateY(-50%);border-radius:10px;overflow:hidden;">
+        <div style="display:flex;justify-content:flex-end;padding:6px 10px;background:#111;">
+            <span onclick="closeYt()" style="color:#fff;font-size:22px;cursor:pointer;line-height:1;">&times;</span>
+        </div>
+        <div style="position:relative;padding-bottom:56.25%;height:0;">
+            <iframe id="ytFrame" src="" frameborder="0" allow="autoplay;encrypted-media" allowfullscreen
+                style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- PIX Modal (unused — PIX now shown inline in chat) -->
+<div class="modal-ov" id="pixModal" style="display:none!important;">
+    <div id="pixContent">
+        <div style="text-align:center;padding:40px 0;">
+            <div class="spinner"></div>
+            <div class="modal-title">Aguardando pagamento...</div>
+            <div class="modal-sub">Gerando GRU Eleitoral, por favor aguarde...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Confirm popup -->
+<div class="popup-ov" id="confirmPop">
+    <div class="popup-box">
+        <div class="popup-title">Confirmação de Pagamento</div>
+        <div class="popup-text">Você já realizou o pagamento via PIX?</div>
+        <div class="popup-btns">
+            <button class="pbtn-y" onclick="handleConfirmYes()">Sim</button>
+            <button class="pbtn-n" onclick="handleConfirmNo()">Não</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────
+const PRE_CPF = "{{ cpf_param | default('') }}";
+let stage = 'cpf';  // cpf | loading | confirm_wait | consultar_wait | acordo_wait | payment
+let customer = {};
+let firstName = '';
+let gwId = null, payInt = null, confTO = null;
+
+const msgs = document.getElementById('msgs');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const bottomArea = document.getElementById('bottomArea');
+
+// ── Helpers ────────────────────────────────────────────────────────────
+const T = () => { const n=new Date(); return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'); };
+const cap = s => s ? s.toLowerCase().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ') : '';
+const fmtCPF = v => { v=v.replace(/\D/g,''); if(v.length<=3)return v; if(v.length<=6)return v.slice(0,3)+'.'+v.slice(3); if(v.length<=9)return v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6); return v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9,11); };
+const delay = ms => new Promise(r=>setTimeout(r,ms));
+const scroll = () => setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight;},50);
+
+// Bot avatar
+const BOT_AV = `<div class="msg-av"><img src="/static/images/avatar.png" alt="Central" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div>`;
+
+// Random protocol
+const randProto = () => { const c='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'; let s=''; for(let i=0;i<8;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; };
+
+// Audio wave bars
+const waveHTML = () => {
+    const heights=[8,14,22,16,10,20,24,18,12,26,20,14,10,18,22,16,8,12,20,14,10,18];
+    return heights.map(h=>`<span style="height:${h}px"></span>`).join('');
+};
+
+// Real audio bubble with HTML5 player
+function makeRealAudioBubble(src) {
+    const BARS = [8,14,22,16,10,20,24,18,12,26,20,14,10,18,22,16,8,12,20,14,10,18];
+    const N = BARS.length;
+    const wrap = document.createElement('div'); wrap.className = 'audio-bubble ani';
+
+    // Hidden native audio
+    const audio = document.createElement('audio');
+    audio.src = src; audio.preload = 'metadata';
+
+    // Play button
+    const btn = document.createElement('div'); btn.className = 'audio-play';
+    btn.innerHTML = '<i class="fas fa-play"></i>';
+
+    // Wave bars
+    const wave = document.createElement('div'); wave.className = 'audio-wave';
+    BARS.forEach(h => {
+        const s = document.createElement('span'); s.style.height = h + 'px'; wave.appendChild(s);
+    });
+    const spans = wave.querySelectorAll ? null : [];
+
+    // Duration label
+    const dur = document.createElement('div'); dur.className = 'audio-dur'; dur.textContent = '0:00';
+
+    // Format seconds → m:ss
+    const fmt = s => { const m=Math.floor(s/60), sec=Math.floor(s%60); return `${m}:${sec<10?'0':''}${sec}`; };
+
+    // Update duration once metadata loaded
+    audio.addEventListener('loadedmetadata', () => { dur.textContent = fmt(audio.duration); });
+
+    // Progress → highlight bars + update time
+    audio.addEventListener('timeupdate', () => {
+        const pct = audio.duration ? audio.currentTime / audio.duration : 0;
+        const played = Math.round(pct * N);
+        const allSpans = wave.children;
+        for (let i=0; i<allSpans.length; i++) {
+            allSpans[i].classList.toggle('played', i < played);
+            allSpans[i].classList.toggle('pulse', audio.paused ? false : (i === played || i === played+1));
+        }
+        dur.textContent = fmt(audio.currentTime);
+    });
+
+    // Ended → reset
+    audio.addEventListener('ended', () => {
+        btn.innerHTML = '<i class="fas fa-play"></i>';
+        dur.textContent = fmt(audio.duration || 0);
+        Array.from(wave.children).forEach(s => { s.classList.remove('played','pulse'); });
+    });
+
+    // Play / pause toggle
+    btn.addEventListener('click', () => {
+        if (audio.paused) {
+            audio.play();
+            btn.innerHTML = '<i class="fas fa-pause"></i>';
+        } else {
+            audio.pause();
+            btn.innerHTML = '<i class="fas fa-play"></i>';
+        }
+    });
+
+    wrap.appendChild(audio);
+    wrap.appendChild(btn);
+    wrap.appendChild(wave);
+    wrap.appendChild(dur);
+    return wrap;
+}
+
+// ── Render helpers ─────────────────────────────────────────────────────
+function addSys(text) {
+    const el=document.createElement('div'); el.className='sys-msg ani'; el.innerHTML=text;
+    msgs.appendChild(el); scroll();
+}
+
+function addBot(text) {
+    const row=document.createElement('div'); row.className='msg-row incoming ani';
+    row.innerHTML=`${BOT_AV}<div><div class="bubble in">${text.replace(/\n/g,'<br>')}<div class="btime">${T()}</div></div></div>`;
+    msgs.appendChild(row); scroll(); return row;
+}
+
+function addUser(text) {
+    const row=document.createElement('div'); row.className='msg-row outgoing ani';
+    row.innerHTML=`<div class="bubble out">${text}<div class="btime">${T()} <i class="fas fa-check-double" style="color:#4fc3f7;font-size:11px;"></i></div></div>`;
+    msgs.appendChild(row); scroll();
+}
+
+function addBotNode(el) {
+    const row=document.createElement('div'); row.className='msg-row incoming ani';
+    const wrap=document.createElement('div'); wrap.appendChild(el);
+    const timeEl=document.createElement('div'); timeEl.className='btime'; timeEl.style.paddingLeft='4px'; timeEl.textContent=T();
+    wrap.appendChild(timeEl);
+    row.appendChild(document.createRange().createContextualFragment(BOT_AV));
+    row.appendChild(wrap);
+    msgs.appendChild(row); scroll();
+}
+
+function showTyping() {
+    const row=document.createElement('div'); row.className='msg-row incoming ani'; row.id='typ';
+    row.innerHTML=`${BOT_AV}<div class="typing-bub"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+    msgs.appendChild(row); scroll();
+}
+function rmTyping() { const t=document.getElementById('typ'); if(t)t.remove(); }
+
+async function botSay(text, ms=2500) {
+    showTyping(); await delay(ms); rmTyping(); addBot(text);
+}
+
+// ── Bottom area management ─────────────────────────────────────────────
+function showInput(placeholder='Digite seu CPF', type='text', maxLen=14) {
+    bottomArea.innerHTML=`
+        <div class="input-area">
+            <input type="${type}" class="input-field" id="userInput" placeholder="${placeholder}" maxlength="${maxLen}" oninput="${type==='tel'?'this.value=this.value.replace(/[^0-9]/g,\'\')':'handleCPFInput(this)'}">
+            <button class="send-btn" id="sendBtn" onclick="handleSend()"><i class="fas fa-paper-plane"></i></button>
+        </div>`;
+    document.getElementById('userInput').focus();
+    if (type !== 'tel') {
+        document.getElementById('userInput').addEventListener('keydown', e => { if(e.key==='Enter') handleSend(); });
+    } else {
+        document.getElementById('userInput').addEventListener('keydown', e => { if(e.key==='Enter') handleSend(); });
+    }
+}
+
+function handleCPFInput(el) { el.value = fmtCPF(el.value); }
+
+function showActionButton(label, onClickFn) {
+    bottomArea.innerHTML=`<div class="bottom-action"><button class="action-btn" onclick="${onClickFn}()">${label}</button></div>`;
+}
+
+function hideBottom() { bottomArea.innerHTML=''; }
+
+// ── Input handler ──────────────────────────────────────────────────────
+function handleSend() {
+    const inp = document.getElementById('userInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    if (stage === 'cpf') handleCPF(val);
+}
+
+// ── STAGE 1: CPF ───────────────────────────────────────────────────────
+async function handleCPF(raw) {
+    const clean = raw.replace(/\D/g,'');
+    if (clean.length !== 11) {
+        await botSay('CPF inválido. Por favor, informe um CPF com 11 dígitos.', 1200);
+        return;
+    }
+    stage = 'loading';
+    hideBottom();
+    addUser(fmtCPF(clean));
+
+    // API call first so we have the name for greeting
+    let ok = false;
+    try {
+        const r2 = await fetch('/api/lookup-cpf', {
+            method: 'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({cpf: clean})
+        });
+        const d2 = await r2.json();
+        if (d2.success) {
+            customer = d2.customer;
+            firstName = cap(customer.nome.split(' ')[0]);
+            localStorage.setItem('customerData', JSON.stringify({
+                nome: customer.nome, cpf: customer.cpf,
+                data_nascimento: customer.data_nascimento, telefone: ''
+            }));
+            ok = true;
+        }
+    } catch(e) {}
+
+    if (!ok) {
+        showTyping(); await delay(1200); rmTyping();
+        await botSay('Não foi possível localizar seus dados. Verifique o CPF e tente novamente.', 1000);
+        stage = 'cpf';
+        showInput('Digite seu CPF');
+        return;
+    }
+
+    await botSay(`Ola <strong>${cap(customer.nome)}</strong>, prazer! Me chamo <strong>Renata</strong>, sua atendente da <strong>Serasa</strong>. <strong>Seja bem-vindo(a) ao canal oficial de atendimento</strong>.`, 4500);
+    await delay(1500);
+    await botSay('Consulte gratis as ofertas disponiveis especialmente para voce!', 3000);
+    await delay(1200);
+
+    showTyping(); await delay(2200); rmTyping();
+    addBot('Estamos <strong>conferindo seus dados</strong>. Por favor, <strong>aguarde um instante...</strong>');
+
+    // Fingerprint bubble
+    await delay(1000);
+    const fpRow=document.createElement('div'); fpRow.className='msg-row incoming ani'; fpRow.id='fpBubble';
+    fpRow.innerHTML=`${BOT_AV}<div><div class="media-bubble"><img src="/static/images/fingerprint-scan.gif" alt="Escaneando..."></div><div class="btime" style="padding-left:4px;">${T()}</div></div>`;
+    msgs.appendChild(fpRow); scroll();
+
+    // Wait 4s then replace fingerprint with ID card
+    await delay(4000);
+    const fp=document.getElementById('fpBubble');
+    if(fp){
+        const idCard=document.createElement('div'); idCard.className='media-bubble';
+        idCard.innerHTML=`
+            <div class="media-inner">
+                <div style="margin-bottom:14px;">
+                    <i class="fas fa-id-card" style="font-size:52px;color:#D6127D;"></i>
+                    <span style="display:inline-block;background:#2ecc71;color:white;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:13px;margin-left:-10px;vertical-align:bottom;"><i class="fas fa-check"></i></span>
+                </div>
+                <div style="font-weight:700;font-size:15px;color:#1a1a1a;margin-bottom:6px;">Identidade verificada</div>
+                <div style="font-size:12.5px;color:#666;">Dados confirmados com sucesso</div>
+            </div>`;
+        fp.querySelector('.media-bubble').replaceWith(idCard);
+    }
+    scroll();
+
+    await delay(800);
+    await botSay('<strong>Dados verificados com sucesso!</strong> Pode seguir para a proxima etapa.', 2500);
+    await delay(1200);
+
+    // Customer data card
+    await delay(500);
+    showTyping(); await delay(2500); rmTyping();
+    const card=document.createElement('div'); card.className='data-card ani';
+    card.innerHTML=`
+        <div class="dc-row"><span class="dc-label">Nome</span><span class="dc-val">${cap(customer.nome)}</span></div>
+        <div class="dc-row"><span class="dc-label">Identificação (CPF)</span><span class="dc-val">${customer.cpf}</span></div>
+        <div class="dc-row"><span class="dc-label">Data de Nascimento</span><span class="dc-val">${customer.data_nascimento || '—'}</span></div>
+        <div class="dc-row"><span class="dc-label">Score</span><span class="dc-val dc-status">129 Pontos - Baixo</span></div>
+        <div class="btime" style="margin-top:6px;">${T()}</div>`;
+    const cardRow=document.createElement('div'); cardRow.className='msg-row incoming ani';
+    cardRow.innerHTML=BOT_AV; const cWrap=document.createElement('div'); cWrap.appendChild(card);
+    cardRow.appendChild(cWrap); msgs.appendChild(cardRow); scroll();
+
+    await delay(1200);
+    await botSay('<strong>Seus dados estao seguros</strong> e serao usados <strong>exclusivamente para consulta</strong>.', 3000);
+    await delay(1000);
+
+    stage = 'confirm_wait';
+    showActionButton('Confirmar', 'handleConfirmar');
+}
+
+// ── STAGE 2: Confirmar ─────────────────────────────────────────────────
+async function handleConfirmar() {
+    stage = 'loading';
+    hideBottom();
+    addUser('Confirmar');
+
+    await delay(800);
+
+    // Acesso aprovado card (real image)
+    showTyping(); await delay(3000); rmTyping();
+    const ac=document.createElement('div'); ac.className='img-bubble ani';
+    ac.style.maxWidth='82%';
+    ac.innerHTML=`<img src="/static/images/acesso-aprovado.png" alt="Acesso aprovado">`;
+    addBotNodeRow(ac);
+    await delay(1500);
+
+    const proto = randProto();
+    await botSay(`${cap(customer.nome)}, seja bem-vindo(a) ao atendimento do <strong>Feirao Limpa Nome da Serasa</strong>.\n\n<strong>Protocolo do atendimento</strong>: ${proto}`, 4000);
+    await delay(1500);
+
+    // "Último dia" banner — GIF real
+    await delay(600);
+    showTyping(); await delay(2500); rmTyping();
+    const banner=document.createElement('div'); banner.className='img-bubble ani';
+    banner.innerHTML=`<img src="/static/images/banner-ultimodia.gif" alt="Último dia Feirão Limpa Nome" style="border-radius:8px;">`;
+    addBotNodeRow(banner);
+
+    await delay(1000);
+    await botSay('Ultimo dia do Feirao Online Serasa Limpa Nome! Deseja consultar as <strong>ofertas disponiveis</strong> para o seu CPF?', 3500);
+    await delay(800);
+
+    stage = 'consultar_wait';
+    showActionButton('Sim, Consultar', 'handleConsultar');
+}
+
+// ── STAGE 3: Sim, Consultar ────────────────────────────────────────────
+async function handleConsultar() {
+    stage = 'loading';
+    hideBottom();
+    addUser('Sim, Consultar');
+
+    await botSay('Por favor, <strong>aguarde</strong> enquanto <strong>analisamos a situacao do seu CPF</strong> em nosso sistema...', 4000);
+    await delay(1000);
+
+    // Feirão banner GIF
+    await delay(500);
+    showTyping(); await delay(2500); rmTyping();
+    const gif=document.createElement('div'); gif.className='img-bubble ani';
+    gif.innerHTML=`<img src="/static/images/feirao-banner.gif" alt="Feirão Justiça Eleitoral">`;
+    const gRow=document.createElement('div'); gRow.className='msg-row incoming ani';
+    gRow.innerHTML=BOT_AV; const gW=document.createElement('div');
+    const gT=document.createElement('div'); gT.className='btime'; gT.style.paddingLeft='4px'; gT.textContent=T();
+    gW.appendChild(gif); gW.appendChild(gT); gRow.appendChild(gW); msgs.appendChild(gRow); scroll();
+
+    // Analysis result
+    await delay(2000);
+    await botSay(`Analise concluida!\n\n<strong>${cap(customer.nome)}</strong>, identificamos <strong>3 dividas ativas</strong> no sistema.\n\nOs valores variam entre <strong>R$528,74</strong> e <strong>R$5.237,78</strong>, totalizando uma <strong>divida ativa de R$7.566,52</strong> em seu CPF.\n\n<strong>Situacao para o CPF: ${customer.cpf} - NEGATIVADO</strong>`, 6000);
+    await delay(1500);
+
+    // Audio bubble 1 (real)
+    await delay(800);
+    showTyping(); await delay(2000); rmTyping();
+    addBotNodeRow(makeRealAudioBubble('/static/audio/audio1.mp3'));
+    await delay(1000);
+
+    // Score GIF real
+    await delay(800);
+    showTyping(); await delay(2500); rmTyping();
+    const sc=document.createElement('div'); sc.className='img-bubble ani';
+    sc.innerHTML=`<img src="/static/images/gif2.gif" alt="Score Serasa" style="border-radius:8px;">`;
+    addBotNodeRow(sc);
+
+    await delay(1200);
+    await botSay('Deseja <strong>verificar se ha algum acordo disponivel</strong> para voce?', 3500);
+    await delay(800);
+
+    stage = 'acordo_wait';
+    showActionButton('Verificar acordo', 'handleVerificarAcordo');
+}
+
+// ── Helpers for nodes ──────────────────────────────────────────────────
+function addBotNodeRow(el) {
+    const row = document.createElement('div'); row.className = 'msg-row incoming ani';
+    const wrap = document.createElement('div');
+    const t = document.createElement('div'); t.className = 'btime'; t.style.paddingLeft = '4px'; t.textContent = T();
+    wrap.appendChild(el); wrap.appendChild(t);
+    const avEl = document.createElement('div'); avEl.innerHTML = BOT_AV; 
+    row.appendChild(avEl.firstChild); row.appendChild(wrap);
+    msgs.appendChild(row); scroll();
+}
+
+// ── STAGE 4: Verificar acordo ──────────────────────────────────────────
+async function handleVerificarAcordo() {
+    stage = 'loading';
+    hideBottom();
+    addUser('Verificar acordo');
+
+    await botSay('Aguarde um instante enquanto verificamos no sistema se há <strong>acordos disponíveis</strong> para você...', 4000);
+    await delay(1000);
+
+    // Green check bubble: "Temos um acordo para você!"
+    await delay(600);
+    showTyping(); await delay(2800); rmTyping();
+    const chk = document.createElement('div'); chk.className = 'check-bubble ani';
+    chk.innerHTML = `<div class="check-badge"><i class="fas fa-check"></i></div><p>Temos um acordo para você!</p>`;
+    addBotNodeRow(chk);
+
+    await delay(1200);
+    await botSay('Noticia: Somente hoje, <strong>mais de 12.872 brasileiros</strong> no estado de Sao Paulo ja negociaram suas dividas no <strong>Feirao Limpa Nome da Serasa</strong>.', 4500);
+    await delay(1500);
+
+    // YouTube video bubble (embed interno)
+    await delay(600);
+    showTyping(); await delay(2200); rmTyping();
+    const yt = document.createElement('div'); yt.className = 'yt-bubble ani';
+    yt.innerHTML = `
+        <div class="yt-thumb" id="ytThumb" onclick="openYtEmbed(this)" style="cursor:pointer;">
+            <img src="https://img.youtube.com/vi/_McElcgX7R8/mqdefault.jpg" alt="Vídeo" onerror="this.style.display='none'">
+            <div class="yt-play-btn"><i class="fab fa-youtube"></i></div>
+        </div>
+        <div class="yt-meta">
+            <div class="yt-title">Ela conseguiu 99% de desconto!</div>
+            <div class="yt-src">Serasa Ensina</div>
+        </div>`;
+    addBotNodeRow(yt);
+
+    // Generate random acordo code
+    const acordoCod = randProto();
+    const nomeFormatado = cap(customer.nome);
+    const cpfFmt = customer.cpf;
+
+    await delay(1500);
+    // Agreement details message
+    await botSay(`Acordo encontrado! <strong>1 (um) acordo</strong> foi localizado para <strong>${nomeFormatado}</strong>, CPF: <strong>${cpfFmt}</strong>.\n\nAcessando o acordo <strong>${acordoCod}</strong>...\n\n<strong>Informacoes do acordo ${acordoCod} para ${nomeFormatado}</strong>\n\n<strong>Acordo</strong>: ${acordoCod}\n<strong>Valor total da divida</strong>: R$7.566,52\n<strong>Valor do contrato</strong>: R$78,47\n<strong>Desconto total</strong>: 98,7% (R$7.488,05)\n\nEste contrato e valido apenas para o titular: <strong>${nomeFormatado}</strong>, portador(a) do CPF <strong>${cpfFmt}</strong>.`, 7500);
+    await delay(1500);
+
+    // Propostas card (app-style)
+    await delay(600);
+    showTyping(); await delay(2200); rmTyping();
+    const pc = document.createElement('div'); pc.className = 'propostas-card ani';
+    pc.innerHTML = `
+        <div class="pc-title">Propostas Acordos</div>
+        <div class="pc-sub">Suas propostas na Serasa</div>
+        <div class="pc-bar" style="width:100%"></div>
+        <div class="pc-old">De R$7.566,52 por</div>
+        <div class="pc-val">R$ 78,47</div>
+        <div style="font-size:12px;color:#888;margin-top:2px;">Oferta negociada</div>
+        <div class="pc-badge">98,7% OFF &nbsp;·&nbsp; Pagar com PIX</div>`;
+    addBotNodeRow(pc);
+
+    await delay(1200);
+    // Audio bubble 2 (real)
+    await delay(600);
+    showTyping(); await delay(2000); rmTyping();
+    addBotNodeRow(makeRealAudioBubble('/static/audio/audio2.mp3'));
+    await delay(1200);
+
+    await botSay('Deseja realizar o acordo e ter seu <strong>nome limpo</strong> ainda hoje?', 3500);
+    await delay(800);
+
+    stage = 'quitar_wait';
+    showActionButton('Sim, quero quitar minhas dividas', 'handleQuitar');
+}
+
+// ── STAGE 5: Quitar → PIX ─────────────────────────────────────────────
+async function handleQuitar() {
+    stage = 'loading';
+    hideBottom();
+    addUser('Sim, quero quitar minhas dividas');
+
+    await botSay('Confirmando acordo, aguarde...', 2500);
+    await delay(1200);
+
+    await botSay(`Serasa INFORMA: Ao efetuar o pagamento do acordo, <strong>todas as dividas em aberto</strong> no CPF ${customer.cpf} serao <strong>removidas em ate 1 hora</strong>, e voce tera seu <strong>nome limpo novamente!</strong>\n\nParabens! Seu acordo foi confirmado!`, 5500);
+    await delay(1500);
+
+    await botSay('Gerando sua guia de pagamento... Por favor, aguarde um instante.', 3000);
+    await delay(1000);
+
+    const acordoCod2 = randProto();
+    // Acordo confirmado card
+    showTyping(); await delay(2500); rmTyping();
+    const ac = document.createElement('div'); ac.className = 'acordo-card ani';
+    ac.innerHTML = `
+        <div class="ac-row"><strong>Acordo confirmado: ${acordoCod2}</strong></div>
+        <div class="ac-row">Beneficiário(a): <strong>${cap(customer.nome)}</strong></div>
+        <div class="ac-row">Identificação (CPF): <strong>${customer.cpf}</strong></div>
+        <div style="margin-top:10px;color:#555;">Clique no botão abaixo para acessar sua guia de pagamento.</div>
+        <div class="btime" style="margin-top:6px;">${T()}</div>`;
+    const acRow = document.createElement('div'); acRow.className = 'msg-row incoming ani';
+    const avWrap = document.createElement('div'); avWrap.innerHTML = BOT_AV;
+    acRow.appendChild(avWrap.firstChild); 
+    const acW = document.createElement('div'); acW.appendChild(ac);
+    acRow.appendChild(acW); msgs.appendChild(acRow); scroll();
+
+    await delay(1200);
+    await botSay('Atencao: O nao pagamento deste acordo pode gerar <strong>novas restricoes no CPF</strong> e impedir <strong>participacoes futuras em programas como o Feirao</strong>.', 4500);
+    await delay(1000);
+
+    stage = 'payment';
+    bottomArea.innerHTML = `<div class="bottom-action"><button class="action-btn" style="background:#25D366;box-shadow:0 4px 16px rgba(37,211,102,.5);font-size:16px;padding:13px 30px;" onclick="openPix()"><i class="fas fa-lock" style="margin-right:8px;"></i>Acessar area de pagamento</button></div>`;
+}
+
+// ── PIX Payment (inline chat) ───────────────────────────────────────────
+let pixCodeGlobal = '';
+
+async function openPix() {
+    // disable button immediately
+    bottomArea.innerHTML = '';
+    // user bubble
+    const uRow = document.createElement('div'); uRow.className = 'msg-row outgoing ani';
+    const uBub = document.createElement('div'); uBub.className = 'bubble';
+    uBub.innerHTML = 'Acessar area de pagamento';
+    const uT = document.createElement('div'); uT.className = 'btime'; uT.style.textAlign='right'; uT.textContent = T();
+    const uW = document.createElement('div'); uW.appendChild(uBub); uW.appendChild(uT);
+    uRow.appendChild(uW); msgs.appendChild(uRow); scroll();
+
+    await delay(800);
+    showTyping(); await delay(3000); rmTyping();
+    await botSay('Gerando seu codigo PIX de pagamento... Por favor aguarde um momento.', 2500);
+    showTyping(); await delay(3500); rmTyping();
+
+    try {
+        const stored = JSON.parse(localStorage.getItem('customerData') || '{}');
+        const r = await fetch('/generate-pix', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({nome: stored.nome||'', cpf: stored.cpf||'', telefone: stored.telefone||''})
+        });
+        const d = await r.json();
+        if (d.success && (d.pixCode || d.pix_code)) {
+            showPixInChat(d);
+            try {
+                var _txId = d.gateway_id || d.transaction_id || d.orderId || d.order_id || '';
+                trackGadsConversion(78.47, _txId);
+            } catch(e) {}
+        } else {
+            await botSay('Nao foi possivel gerar o PIX agora. Por favor, tente novamente em instantes.', 2500);
+            bottomArea.innerHTML = `<div class="bottom-action"><button class="action-btn" style="background:#25D366;box-shadow:0 4px 16px rgba(37,211,102,.5);font-size:16px;padding:13px 30px;" onclick="openPix()"><i class="fas fa-lock" style="margin-right:8px;"></i>Tentar novamente</button></div>`;
+        }
+    } catch(e) {
+        await botSay('Erro de conexao. Verifique sua internet e tente novamente.', 2500);
+        bottomArea.innerHTML = `<div class="bottom-action"><button class="action-btn" style="background:#25D366;box-shadow:0 4px 16px rgba(37,211,102,.5);font-size:16px;padding:13px 30px;" onclick="openPix()"><i class="fas fa-lock" style="margin-right:8px;"></i>Tentar novamente</button></div>`;
+    }
+}
+
+// Google Ads — substitua AW-XXXXXXXXX/LABEL pelo seu rótulo de conversão
+function trackGadsConversion(value, transactionId) {
+    if (typeof gtag !== 'function') return;
+    gtag('event', 'conversion', {
+        send_to: 'AW-18302311739/MjuDCKO99cscELu6nJdE',
+        value: value,
+        currency: 'BRL',
+        transaction_id: transactionId
+    });
+}
+
+function showPixInChat(data) {
+    const pc  = data.pixCode || data.pix_code || '';
+    const b64 = data.qr_code_base64 || '';
+    const qrSrc = b64 ? b64 : (pc ? `/generate-qrcode?data=${encodeURIComponent(pc)}` : '');
+    gwId = data.gateway_id || data.transaction_id || data.orderId || data.order_id;
+    pixCodeGlobal = pc;
+
+    const card = document.createElement('div'); card.className = 'pix-chat-card ani';
+    card.innerHTML = `
+        <div class="pix-chat-header">
+            <div class="pix-icon"><i class="fas fa-lock"></i></div>
+            <div>
+                <div class="pix-title">Pagamento via PIX</div>
+                <div class="pix-val">Acordo Serasa — <strong style="color:#fff;">R$ 78,47</strong></div>
+            </div>
+        </div>
+        ${qrSrc ? `<div class="pix-qr-wrap"><img src="${qrSrc}" alt="QR Code PIX"></div>` : ''}
+        <div class="pix-code-box">
+            <div class="pix-code-lbl"><i class="fas fa-copy" style="margin-right:4px;"></i>Codigo PIX Copia e Cola</div>
+            <textarea class="pix-code-ta" readonly>${pc}</textarea>
+            <button class="pix-copy-btn" id="pixCopyBtn" onclick="copyPix()">
+                <i class="fas fa-copy"></i> Copiar codigo PIX
+            </button>
+        </div>
+        <div class="pix-inst-box">
+            <div class="pix-inst-title"><i class="fas fa-info-circle" style="margin-right:5px;"></i>Como pagar com PIX Copia e Cola:</div>
+            <div class="pix-inst-steps">
+                <strong>1.</strong> Copie o codigo PIX acima<br>
+                <strong>2.</strong> Abra o app do seu banco<br>
+                <strong>3.</strong> Acesse PIX → Copia e Cola<br>
+                <strong>4.</strong> Cole o codigo e confirme <strong>R$ 78,47</strong>
+            </div>
+        </div>
+        <div class="pix-warn-box">
+            <i class="fas fa-info-circle"></i>
+            <span>Alguns bancos podem exibir alertas de seguranca ao pagar via Pix para novos recebedores. Essa e uma medida preventiva e nao indica problema na transacao.</span>
+        </div>
+        <div class="pix-timer"><span><i class="fas fa-clock" style="margin-right:5px;"></i>Valido por 10 minutos — pague agora!</span></div>`;
+
+    addBotNodeRow(card);
+
+    if (gwId) { startMon(gwId); confTO = setTimeout(() => showConfPop(gwId), 20000); }
+}
+
+// legacy alias kept so startMon redirect still works
+function showPixModal(data) { showPixInChat(data); }
+function closePix() { /* no-op — PIX is inline */ }
+
+function openYtEmbed(thumbEl) {
+    document.getElementById('ytFrame').src =
+        'https://www.youtube.com/embed/_McElcgX7R8?autoplay=1';
+    document.getElementById('ytModal').classList.add('active');
+}
+function closeYt() {
+    document.getElementById('ytFrame').src = '';
+    document.getElementById('ytModal').classList.remove('active');
+}
+
+function copyPix() {
+    const v = pixCodeGlobal;
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(v);
+    else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);}
+    const b=document.getElementById('pixCopyBtn');
+    if(b){ b.innerHTML='<i class="fas fa-check"></i> Codigo Copiado!'; b.classList.add('copied');
+    setTimeout(()=>{b.innerHTML='<i class="fas fa-copy"></i> Copiar codigo PIX';b.classList.remove('copied');},3000); }
+}
+
+function startMon(gid) {
+    if(payInt) clearInterval(payInt);
+    payInt=setInterval(async()=>{
+        try{
+            const r=await fetch(`/check-payment/${gid}`); const d=await r.json();
+            if(['paid','approved','completed'].includes(d.status)){
+                clearInterval(payInt);payInt=null;
+                if(confTO){clearTimeout(confTO);confTO=null;}
+                closePix(); window.location.href='/multa';
+            } else if(['expired','cancelled','failed'].includes(d.status)){clearInterval(payInt);payInt=null;}
+        }catch(e){}
+    },1000);
+    setTimeout(()=>{if(payInt){clearInterval(payInt);payInt=null;}},20*60*1000);
+}
+
+function showConfPop(gid) {
+    if(!gwId) return;
+    document.getElementById('confirmPop').classList.add('active');
+    document.getElementById('confirmPop')._gid=gid;
+}
+
+async function handleConfirmYes() {
+    document.getElementById('confirmPop').classList.remove('active');
+    const gid=document.getElementById('confirmPop')._gid||gwId;
+    if(!gid) return;
+    try{
+        const r=await fetch(`/check-payment/${gid}`); const d=await r.json();
+        if(['paid','approved','completed'].includes(d.status)){if(payInt){clearInterval(payInt);payInt=null;}closePix();window.location.href='/multa';}
+        else alert('Pagamento ainda não identificado. Aguarde e tente novamente.');
+    }catch(e){alert('Erro ao verificar. Tente novamente.');}
+}
+
+function handleConfirmNo() { document.getElementById('confirmPop').classList.remove('active'); }
+
+// ── Init ───────────────────────────────────────────────────────────────
+async function init() {
+    await delay(600);
+    addSys('Uma atendente online acaba de entrar na conversa...');
+    await delay(1200);
+    await botSay('Por favor, <strong>digite seu CPF</strong> para que possamos continuar:', 2000);
+    stage = 'cpf';
+    showInput('Digite seu CPF');
+    if(PRE_CPF) { await delay(800); document.getElementById('userInput').value=fmtCPF(PRE_CPF); handleCPF(PRE_CPF); }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

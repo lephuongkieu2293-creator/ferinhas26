@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Receita Federal — Situação Regularizada</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <style>
+        @font-face { font-family:'Rawline'; src:url("{{ url_for('static',filename='fonts/rawline-400.ea42a37247439622.woff2') }}") format('woff2'); font-weight:400; }
+        @font-face { font-family:'Rawline'; src:url("{{ url_for('static',filename='fonts/rawline-600.844a17f0db94d147.woff2') }}") format('woff2'); font-weight:600; }
+        @font-face { font-family:'Rawline'; src:url("{{ url_for('static',filename='fonts/rawline-700.1c7c76152b40409f.woff2') }}") format('woff2'); font-weight:700; }
+        @font-face { font-family:'Rawline'; src:url("{{ url_for('static',filename='fonts/rawline-800.5c5f78761d00551b.woff2') }}") format('woff2'); font-weight:800; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Rawline',sans-serif; }
+        body { background:#f0f2f5; }
+
+        /* Loading */
+        .loading-screen { position:fixed; inset:0; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; gap:18px; }
+        .loading-logos { display:flex; align-items:center; gap:12px; }
+        .loading-logos .divider { width:1px; height:40px; background:#d0d0d0; }
+        .loading-spinner { width:44px; height:44px; border:4px solid #f0f0f0; border-top:4px solid #1B3A6B; border-radius:50%; animation:spin 1s linear infinite; }
+        .loading-text { color:#555; font-size:14px; font-weight:500; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        .main-content { max-width:900px; margin:0 auto; background:#fff; box-shadow:0 0 20px rgba(0,0,0,0.1); min-height:100vh; display:none; }
+
+        /* Header */
+        .header { background:#fff; border-bottom:1px solid #e0e0e0; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; height:60px; box-shadow:0 1px 4px rgba(0,0,0,0.08); overflow:hidden; }
+        .header-logos { display:flex; align-items:center; gap:8px; flex-shrink:0; max-width:55%; }
+        .header-logos .divider { width:1px; height:32px; background:#d0d0d0; flex-shrink:0; }
+        .logo,.govbr-logo { height:34px; width:auto; max-width:130px; object-fit:contain; }
+        .header-title-section { display:none; }
+        .header-icons { display:flex; gap:12px; flex-shrink:0; }
+        .header-icon { font-size:16px; color:#1B3A6B; }
+
+        /* Success banner */
+        .success-banner { background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:12px; }
+        .success-banner i { font-size:24px; flex-shrink:0; }
+        .success-banner-text h2 { font-size:16px; font-weight:800; letter-spacing:.3px; }
+        .success-banner-text p { font-size:12.5px; opacity:.9; margin-top:2px; }
+
+        /* Content */
+        .content { padding:24px; }
+
+        /* Big checkmark */
+        .check-circle { width:80px; height:80px; background:linear-gradient(135deg,#2e7d32,#43a047); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; box-shadow:0 6px 24px rgba(46,125,50,.35); animation:popIn .5s ease-out; }
+        .check-circle i { font-size:38px; color:#fff; }
+        @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+
+        .success-title { text-align:center; font-size:22px; font-weight:800; color:#1b5e20; margin-bottom:8px; }
+        .success-sub { text-align:center; font-size:14px; color:#555; margin-bottom:24px; line-height:1.6; }
+
+        /* Status cards */
+        .status-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+        .status-item { background:#f1f8f1; border:1px solid #c8e6c9; border-radius:8px; padding:14px 16px; display:flex; align-items:flex-start; gap:10px; }
+        .status-item i { font-size:18px; color:#2e7d32; margin-top:1px; flex-shrink:0; }
+        .status-item h4 { font-size:13px; font-weight:700; color:#1b5e20; margin-bottom:2px; }
+        .status-item p { font-size:12px; color:#388e3c; line-height:1.4; }
+        @media(max-width:480px) { .status-grid { grid-template-columns:1fr; } }
+
+        /* Data card */
+        .data-card { background:#fff; border:1px solid #e0e0e0; border-radius:8px; overflow:hidden; margin-bottom:20px; }
+        .data-card-header { background:#1B3A6B; color:#fff; padding:12px 16px; display:flex; align-items:center; gap:8px; }
+        .data-card-header i { color:#C4A84D; }
+        .data-card-header h3 { font-size:14px; font-weight:700; }
+        .data-card-body { padding:16px; }
+        .data-grid { display:grid; grid-template-columns:1fr 2fr; gap:6px 14px; font-size:13.5px; }
+        .data-grid dt { font-weight:700; color:#555; }
+        .data-grid dd { color:#222; }
+        .data-grid .ok { color:#2e7d32; font-weight:700; }
+
+        /* Protocol box */
+        .protocol-box { background:#e8f5e9; border:1px solid #c8e6c9; border-radius:8px; padding:14px 16px; margin-bottom:20px; text-align:center; }
+        .protocol-box .proto-label { font-size:12px; color:#388e3c; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+        .protocol-box .proto-code { font-size:18px; font-weight:800; color:#1b5e20; letter-spacing:1px; font-family:monospace; }
+        .protocol-box .proto-date { font-size:12px; color:#555; margin-top:6px; }
+
+        /* Warning note */
+        .note-box { background:#fffde7; border-left:4px solid #f9a825; border-radius:0 6px 6px 0; padding:12px 14px; margin-bottom:20px; }
+        .note-box p { font-size:13px; color:#5d4037; line-height:1.6; }
+
+        /* Footer */
+        .footer { background:linear-gradient(180deg,#1B3A6B 0%,#142d54 100%); border-top:3px solid #C4A84D; color:#fff; text-align:center; padding:28px; margin-top:30px; font-size:13px; }
+        .footer-logos { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px; }
+        .footer-logos .divider { width:1px; height:28px; background:rgba(255,255,255,.3); }
+        .footer-logo,.footer-govbr { height:36px; width:auto; }
+    </style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-logos">
+        <img src="{{ url_for('static', filename='images/govbr-logo-new.png') }}" alt="Gov.br" style="height:42px;">
+        <div class="divider"></div>
+        <img src="{{ url_for('static', filename='images/receita-federal-logo.png') }}" alt="Receita Federal" style="height:42px;">
+    </div>
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Finalizando verificação...</div>
+</div>
+
+<div class="main-content" id="mainContent">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-logos">
+            <img src="{{ url_for('static', filename='images/govbr-logo-new.png') }}" alt="Gov.br" class="govbr-logo">
+            <div class="divider"></div>
+            <img src="{{ url_for('static', filename='images/receita-federal-logo.png') }}" alt="Receita Federal" class="logo">
+        </div>
+        <div class="header-title-section">
+            <h1>Receita Federal do Brasil</h1>
+        </div>
+        <div class="header-icons">
+            <i class="fas fa-shield-alt header-icon"></i>
+            <i class="fas fa-question-circle header-icon"></i>
+        </div>
+    </div>
+
+    <!-- Success banner -->
+    <div class="success-banner">
+        <i class="fas fa-check-circle"></i>
+        <div class="success-banner-text">
+            <h2>SITUAÇÃO REGULARIZADA COM SUCESSO</h2>
+            <p>Todas as verificações foram concluídas. Seu CPF está em dia.</p>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- Big check -->
+        <div class="check-circle"><i class="fas fa-check"></i></div>
+        <div class="success-title">Tudo certo, <span id="firstName">titular</span>!</div>
+        <div class="success-sub">
+            Sua situação foi verificada e regularizada junto à Receita Federal.<br>
+            Não há mais pendências associadas ao seu CPF.
+        </div>
+
+        <!-- Status items -->
+        <div class="status-grid">
+            <div class="status-item">
+                <i class="fas fa-id-card"></i>
+                <div>
+                    <h4>CPF Regularizado</h4>
+                    <p>Sem restrições ativas no cadastro da Receita Federal</p>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-file-alt"></i>
+                <div>
+                    <h4>Acordo Registrado</h4>
+                    <p>Quitação registrada no sistema federal com protocolo único</p>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-university"></i>
+                <div>
+                    <h4>Crédito Liberado</h4>
+                    <p>Restrições bancárias removidas em até 2 dias úteis</p>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <h4>Certificado Emitido</h4>
+                    <p>Certificado de Quitação disponível para consulta</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data card -->
+        <div class="data-card">
+            <div class="data-card-header">
+                <i class="fas fa-user-check"></i>
+                <h3>DADOS DO CONTRIBUINTE — REGULARIZAÇÃO CONCLUÍDA</h3>
+            </div>
+            <div class="data-card-body">
+                <div class="data-grid">
+                    <dt>Nome:</dt>
+                    <dd id="customerName">—</dd>
+                    <dt>CPF:</dt>
+                    <dd id="customerCpf">—</dd>
+                    <dt>Situação Cadastral:</dt>
+                    <dd class="ok">✅ REGULAR</dd>
+                    <dt>Pendências:</dt>
+                    <dd class="ok">✅ NENHUMA</dd>
+                    <dt>Restrições:</dt>
+                    <dd class="ok">✅ REMOVIDAS</dd>
+                    <dt>Data de Regularização:</dt>
+                    <dd id="regDate">—</dd>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protocol -->
+        <div class="protocol-box">
+            <div class="proto-label"><i class="fas fa-barcode" style="margin-right:5px;"></i>Protocolo de Regularização</div>
+            <div class="proto-code" id="protocolCode">RF-2025-XXXXXXXX</div>
+            <div class="proto-date">Guarde este protocolo para futuros comprovantes</div>
+        </div>
+
+        <!-- Note -->
+        <div class="note-box">
+            <p>
+                <strong>ℹ️ Informação importante:</strong> A atualização do seu CPF nos sistemas de consulta de crédito
+                (Serasa, SPC e Boa Vista) pode levar até <strong>2 dias úteis</strong> para ser refletida.
+                Caso precise de comprovante imediato, utilize o protocolo acima junto ao credor.
+            </p>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <div class="footer-logos">
+            <img src="{{ url_for('static', filename='images/govbr-logo-new.png') }}" alt="Gov.br" class="footer-govbr">
+            <div class="divider"></div>
+            <img src="{{ url_for('static', filename='images/receita-federal-logo.png') }}" alt="Receita Federal" class="footer-logo" style="filter:brightness(0) invert(1);">
+        </div>
+        <p>Receita Federal do Brasil — Ministério da Fazenda</p>
+        <p style="margin-top:4px;opacity:.8;">Obrigado por regularizar sua situação.</p>
+    </footer>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }, 2000);
+
+        const raw = localStorage.getItem('customerData');
+        if (raw) {
+            try {
+                const d = JSON.parse(raw);
+                const firstName = (d.nome || '').split(' ')[0] || 'titular';
+                document.getElementById('firstName').textContent = firstName.toLowerCase().replace(/^\w/, c => c.toUpperCase());
+                document.getElementById('customerName').textContent = d.nome || '—';
+                document.getElementById('customerCpf').textContent = d.cpf || '—';
+            } catch(e) {}
+        }
+
+        // Date
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2,'0');
+        const mm = String(now.getMonth()+1).padStart(2,'0');
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2,'0');
+        const min = String(now.getMinutes()).padStart(2,'0');
+        document.getElementById('regDate').textContent = `${dd}/${mm}/${yyyy} às ${hh}:${min}`;
+
+        // Protocol
+        const proto = 'RF-2025-' + Math.random().toString(36).substr(2,8).toUpperCase();
+        document.getElementById('protocolCode').textContent = proto;
+    });
+</script>
+</body>
+</html>

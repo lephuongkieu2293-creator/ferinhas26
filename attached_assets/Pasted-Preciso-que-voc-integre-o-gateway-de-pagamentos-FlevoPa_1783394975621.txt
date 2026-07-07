@@ -1,0 +1,100 @@
+Preciso que você integre o gateway de pagamentos FlevoPay na aplicação. Siga as instruções abaixo de forma cirúrgica, sem alterar nenhum outro componente da aplicação.
+
+🔐 AUTENTICAÇÃO
+A FlevoPay usa API Key no header:
+tsheaders: {
+  "X-API-Key": process.env.FLEVOPAY_SECRET_KEY,
+  "Content-Type": "application/json"
+}
+Variável de ambiente:
+
+FLEVOPAY_SECRET_KEY
+
+Base URL: https://app.flevopay.com.br
+
+⚠️ Valores em centavos. R$10,00 = 1000
+
+
+💳 CRIAR TRANSAÇÃO
+Endpoint: POST https://app.flevopay.com.br/api/v1/transaction
+json{
+  "amount": 1000,
+  "description": "Nome do Produto",
+  "reference": "REF-ID-UNICO-DO-PEDIDO",
+  "source": "api_externa",
+  "postback_url": "https://SUA_URL/webhook/flevopay",
+  "customer": {
+    "name": "Nome do cliente",
+    "email": "cliente@email.com",
+    "phone": "11999999999",
+    "document": "12345678900"
+  }
+}
+Campos obrigatórios: amount, description, reference, customer
+Campo source: enviar sempre "api_externa" para dispensar o productHash
+Campo reference: deve ser um ID único seu para o pedido — use para identificar a transação no webhook
+Resposta de sucesso (200):
+json{
+  "status": "success",
+  "transaction_id": 238,
+  "id": "REF-ID-UNICO-DO-PEDIDO",
+  "qr_code": "00020126...6304ABCD",
+  "qr_code_base64": "data:image/png;base64,iVBORw0KGgo...",
+  "amount": 1000,
+  "expires_at": "2025-08-22 21:30:00"
+}
+Use qr_code para exibir o código copia-e-cola e qr_code_base64 como src da tag <img> para exibir o QR Code visualmente.
+
+🔍 BUSCAR TRANSAÇÃO
+Por ID interno (retornado na criação como transaction_id):
+GET https://app.flevopay.com.br/api/v1/query?action=get_transaction&id={transaction_id}
+Por referência (o reference que você enviou na criação):
+GET https://app.flevopay.com.br/api/v1/query?action=list_transactions&external_id={reference}
+A busca por referência retorna sempre um array, mesmo com apenas uma transação.
+
+↩️ ESTORNAR TRANSAÇÃO
+Endpoint: POST https://app.flevopay.com.br/api/v1/refund
+json{
+  "transaction_id": 238
+}
+Só funciona em transações com status approved. Resposta: { "success": true, "message": "Reembolso processado com sucesso." }
+
+📡 WEBHOOK (postback_url)
+A FlevoPay envia POST para a postback_url sempre que o status mudar. Seu servidor deve responder com HTTP 200 para confirmar o recebimento.
+Payload:
+json{
+  "transaction_id": "469",
+  "external_id": "REF-ID-UNICO-DO-PEDIDO",
+  "status": "approved",
+  "amount": 690,
+  "payment_method": "pix",
+  "customer": {
+    "name": "João da Silva",
+    "email": "email@gmail.com",
+    "document": "01111111111",
+    "phone": "11999999999"
+  },
+  "pix_code": "00020126...6304ABCD",
+  "timestamp": "2025-09-09 09:17:56"
+}
+
+⚠️ amount no webhook vem em centavos (igual ao enviado na criação).
+
+Mapeamento de status:
+StatusSignificadopendingAguardando pagamentoapprovedPagamento confirmadoprocessingEm processamentounder_reviewEm análise de segurançafailedRecusado, cancelado ou expiradorefundedEstornadochargebackContestação pelo cliente
+
+✅ O QUE DEVE SER FEITO
+
+Criar o service flevopay.ts com as funções: createTransaction, getTransaction, refundTransaction
+Adicionar FLEVOPAY_SECRET_KEY no .env.example
+Integrar o checkout para chamar createTransaction ao finalizar o pedido, passando sempre source: "api_externa"
+Exibir no checkout o qr_code_base64 como <img src=""> e o qr_code como texto copia-e-cola
+Criar a rota POST /webhook/flevopay que:
+
+Recebe o payload acima
+Identifica o pedido via external_id (que é o reference enviado na criação)
+Atualiza o status do pedido conforme a tabela de mapeamento
+Responde sempre com HTTP 200
+
+
+Não alterar nenhuma outra parte do sistema além do necessário para essa integração
